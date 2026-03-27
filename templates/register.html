@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<h1 style="font-size:18px; margin-bottom:20px;">Register</h1>
+
+<!-- UserCreationForm ke fields yahan render ho rahe hain -->
+<form method="POST" style="max-width:320px;">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            <input
+                type="{{ field.field.widget.input_type }}"
+                name="{{ field.html_name }}"
+                id="{{ field.id_for_label }}"
+                class="field"
+                {% if field.name == 'username' %}autofocus{% endif %}
+            >
+            <!-- Password requirements ki help text -->
+            {% if field.help_text %}
+                <div style="font-size:11px; color:#888; margin-top:3px;">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="err">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div style="display:flex; align-items:center; gap:12px; margin-top:16px;">
+        <button type="submit" class="btn primary">Register</button>
+        <a href="{% url 'login' %}" style="font-size:13px; color:#555;">Already have an account?</a>
+    </div>
+</form>
+
+{% endblock %}

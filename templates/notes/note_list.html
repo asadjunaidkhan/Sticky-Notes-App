@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}My Notes{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Notes grid layout */
+    .top-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .top-bar h1 { font-size: 18px; flex: 1; }
+
+    /* Search input */
+    .search {
+        padding: 6px 10px;
+        border: 1px solid #ccc;
+        font-family: monospace;
+        font-size: 14px;
+        width: 220px;
+    }
+    .search:focus { outline: none; border-color: #555; }
+
+    /* Notes ko grid mein dikhao */
+    .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    /* Har note ek card hai jiske background mein note ka color lagta hai */
+    .note-card {
+        padding: 12px;
+        border: 1px solid #ccc;
+        min-height: 140px;
+        display: flex;
+        flex-direction: column;
+    }
+    .note-title {
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 6px;
+        word-break: break-word;
+    }
+    .note-content {
+        font-size: 13px;
+        color: #444;
+        flex: 1;
+        overflow: hidden;
+        word-break: break-word;
+    }
+    .note-footer {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 12px;
+    }
+    .note-footer a { color: #555; text-decoration: none; }
+    .note-footer a:hover { text-decoration: underline; }
+    .note-footer .del { color: #c0392b; }
+
+    /* Koi note nahi hai toh yeh message */
+    .empty { color: #888; font-size: 14px; padding: 20px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="top-bar">
+    <h1>My Notes</h1>
+    <!-- Search form - title ya content mein dhundho -->
+    <form method="GET">
+        <input type="text" name="q" class="search" placeholder="Search notes..." value="{{ q }}">
+    </form>
+    <a href="{% url 'note_create' %}" class="btn primary">+ New Note</a>
+</div>
+
+{% if q %}
+    <p style="font-size:13px; color:#777; margin-bottom:12px;">
+        {{ notes.count }} result(s) for "{{ q }}" — <a href="{% url 'note_list' %}">clear</a>
+    </p>
+{% endif %}
+
+{% if notes %}
+    <!-- Notes grid mein dikhao -->
+    <div class="notes-grid">
+        {% for note in notes %}
+            <!-- Note ka background color use ho raha hai -->
+            <div class="note-card" style="background-color: {{ note.color }};">
+                <div class="note-title">{{ note.title }}</div>
+                <div class="note-content">{{ note.content|truncatechars:100 }}</div>
+                <div class="note-footer">
+                    <span style="flex:1; color:#777;">{{ note.created_at|date:"d M Y" }}</span>
+                    <a href="{% url 'note_edit' note.pk %}">edit</a>
+                    <a href="{% url 'note_delete' note.pk %}" class="del">delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Notes nahi hain toh yeh dikhao -->
+    <p class="empty">
+        {% if q %}No notes match your search.{% else %}No notes yet. <a href="{% url 'note_create' %}">Create one.</a>{% endif %}
+    </p>
+{% endif %}
+
+{% endblock %}
